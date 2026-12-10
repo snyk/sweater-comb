@@ -72,10 +72,11 @@
   },
   "overrides": {
     "postman-collection": "4.2.0",
+    "@faker-js/faker": "10.5.0",
     "jsonpath-plus": "^10.3.0",
     "qs": "^6.14.2",
     "node-forge": "^1.4.0",
-    "tar": "^7.5.22",
+    "tar": "8.0.2",
     "minimatch": "^10.2.3",
     "@stoplight/spectral-core": {
       "ajv": "^8.18.0"
@@ -95,14 +96,16 @@
     "@useoptic/rulesets-base": {
       "ajv": "^8.18.0"
     },
-    "basic-ftp": "^5.3.1",
+    "basic-ftp": "6.2.4",
     "brace-expansion": "^5.0.9",
     "fast-uri": "^3.1.6",
     "handlebars": "^4.7.9",
     "js-yaml": "^4.3.1",
     "lodash": "^4.18.1",
     "picomatch": "^2.3.2",
-    "ws": "^8.21.3"
+    "ws": "^8.21.3",
+    "@graphql-tools/utils@>=8.9.0 <12.0.2": "12.0.2",
+    "open@>=8.0.0 <9.0.0": "11.0.0"
   },
   "jest": {
     "maxWorkers": 5,
