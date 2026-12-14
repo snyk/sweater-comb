@@ -72,7 +72,7 @@
   },
   "overrides": {
     "postman-collection": "4.2.0",
-    "jsonpath-plus": "^10.3.0",
+    "jsonpath-plus": "11.0.1",
     "qs": "^6.14.2",
     "node-forge": "^1.4.0",
     "tar": "^7.5.22",
