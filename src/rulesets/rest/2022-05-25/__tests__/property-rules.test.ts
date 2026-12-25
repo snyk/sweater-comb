@@ -2723,4 +2723,84 @@ describe("body properties", () => {
       expect(results.every((result) => result.passed)).toBe(true);
     });
   });
+
+  describe("nullable property type", () => {
+    const nullableSchema = {
+      type: "object" as const,
+      properties: {
+        data: {
+          type: "object" as const,
+          properties: {
+            attributes: {
+              type: "object" as const,
+              properties: {
+                test_prop: { type: "string" as const, nullable: true },
+              },
+            },
+          },
+        },
+      },
+    };
+
+    const specs = (
+      kind: "request" | "response",
+    ): [OpenAPIV3.Document, OpenAPIV3.Document] => {
+      const path =
+        kind === "request"
+          ? {
+              post: {
+                requestBody: {
+                  content: {
+                    "application/json": { schema: nullableSchema },
+                  },
+                },
+                responses: {},
+              },
+            }
+          : {
+              get: {
+                responses: {
+                  "200": {
+                    description: "",
+                    content: {
+                      "application/json": { schema: nullableSchema },
+                    },
+                  },
+                },
+              },
+            };
+      const before = {
+        ...baseOpenAPI,
+        paths: { "/example": path },
+      } as OpenAPIV3.Document;
+      const after = JSON.parse(JSON.stringify(before)) as OpenAPIV3.Document;
+      const operation = (kind === "request"
+        ? after.paths["/example"].post
+        : after.paths["/example"].get) as any;
+      const schema =
+        kind === "request"
+          ? operation.requestBody.content["application/json"].schema
+          : operation.responses["200"].content["application/json"].schema;
+      // Trigger the property changed assertion without changing the type.
+      schema.properties.data.properties.attributes.properties.test_prop.description =
+        "updated";
+      return [before, after];
+    };
+
+    test("passes when the nullable type array is unchanged", async () => {
+      const ruleRunner = new RuleRunner([propertyRules]);
+      for (const kind of ["request", "response"] as const) {
+        const [beforeSpec, afterSpec] = specs(kind);
+        const results = await ruleRunner.runRulesWithFacts({
+          ...TestHelpers.createRuleInputs(beforeSpec, afterSpec),
+          context,
+        });
+        const typeResults = results.filter(
+          (r) => r.name === "prevent changing type in request property",
+        );
+        expect(typeResults.length).toBeGreaterThan(0);
+        expect(typeResults.every((result) => result.passed)).toBe(true);
+      }
+    });
+  });
 });
