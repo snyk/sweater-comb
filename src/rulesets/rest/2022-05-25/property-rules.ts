@@ -16,6 +16,17 @@ import {
 
 const snakeCase = /^[a-z]+(?:_[a-z\d]+)*$/;
 
+// OpenAPI schema `type` can be a string or an array (e.g. ["string", "null"]
+// when nullable); compare by value, not array reference.
+function sameSchemaType(before: unknown, after: unknown): boolean {
+  const beforeTypes = Array.isArray(before) ? [...before].sort() : [before];
+  const afterTypes = Array.isArray(after) ? [...after].sort() : [after];
+  return (
+    beforeTypes.length === afterTypes.length &&
+    beforeTypes.every((type, index) => type === afterTypes[index])
+  );
+}
+
 const requestPropertyCasing = new RequestRule({
   name: "request property casing",
   rule: (requestAssertions) => {
@@ -414,7 +425,7 @@ const preventChangingRequestType = new RequestRule({
         const afterSchema = (after.value.flatSchema ||
           {}) as OpenAPIV3.SchemaObject;
         if (!beforeSchema.type && !afterSchema.type) return;
-        if (beforeSchema.type !== afterSchema.type) {
+        if (!sameSchemaType(beforeSchema.type, afterSchema.type)) {
           throw new RuleError({
             message: "expected type to not change",
           });
@@ -437,7 +448,7 @@ const preventChangingResponseType = new ResponseBodyRule({
         const afterSchema = (after.value.flatSchema ||
           {}) as OpenAPIV3.SchemaObject;
         if (!beforeSchema.type && !afterSchema.type) return;
-        if (beforeSchema.type !== afterSchema.type) {
+        if (!sameSchemaType(beforeSchema.type, afterSchema.type)) {
           throw new RuleError({
             message: "expected type to not change",
           });
