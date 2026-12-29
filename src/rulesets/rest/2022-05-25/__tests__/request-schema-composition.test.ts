@@ -99,6 +99,15 @@ describe.each([
     expect(names).toContain("prevent adding a required request property");
   });
 
+  test("still checks a widening inside an enclosing oneOf", async () => {
+    const names = await failures(
+      spec("request", { oneOf: [{ oneOf: branches }, branch("z")] }),
+      spec("request", { oneOf: [{ anyOf: branches }, branch("z")] }),
+    );
+    expect(names).toContain("request property removal");
+    expect(names).toContain("prevent adding a required request property");
+  });
+
   test("still checks a narrowing request", async () => {
     const names = await failures(
       spec("request", { anyOf: branches }),

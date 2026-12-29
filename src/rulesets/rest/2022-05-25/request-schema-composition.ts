@@ -27,7 +27,21 @@ function isRelaxedRequestBranch(
       return false;
     }
 
-    const schemaPath = jsonPointerHelpers.compile(path.slice(0, index));
+    // Widening a subschema under an exclusive or negated schema can
+    // narrow the set of accepted requests.
+    const ancestors = path.slice(0, index);
+    if (
+      !/^\d+$/.test(path[index + 1]) ||
+      ancestors.some(
+        (segment, position) =>
+          (segment === "oneOf" && /^\d+$/.test(path[position + 1])) ||
+          (segment === "not" && path[position - 1] !== "properties"),
+      )
+    ) {
+      return false;
+    }
+
+    const schemaPath = jsonPointerHelpers.compile(ancestors);
     const oldSchema = jsonPointerHelpers.tryGet(before, schemaPath);
     const newSchema = jsonPointerHelpers.tryGet(after, schemaPath);
     if (
