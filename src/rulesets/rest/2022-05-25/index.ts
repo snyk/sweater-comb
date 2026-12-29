@@ -15,9 +15,10 @@ import {
   compoundDocuments,
 } from "./json-api-rules";
 import { spectralRuleset } from "./spectral";
+import { withRequestSchemaCompatibility } from "./request-schema-composition";
 
 //
-export const resourceRules = [
+const resourceRulesDefinitions = [
   responseHeaderRules,
   lifecycleRuleset,
   operationRulesResource,
@@ -32,7 +33,7 @@ export const resourceRules = [
   spectralRuleset,
 ];
 
-export const compiledRules = [
+const compiledRulesDefinitions = [
   responseHeaderRules,
   operationRulesCompiled,
   propertyRulesCompiled,
@@ -44,4 +45,12 @@ export const compiledRules = [
   doNotAllowDeleteOrPostIdForSingleton,
   compoundDocuments,
   spectralRuleset,
+];
+
+export const resourceRules = [
+  withRequestSchemaCompatibility(resourceRulesDefinitions),
+];
+
+export const compiledRules = [
+  withRequestSchemaCompatibility(compiledRulesDefinitions),
 ];

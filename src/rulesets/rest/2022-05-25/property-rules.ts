@@ -7,6 +7,10 @@ import {
 } from "@useoptic/rulesets-base";
 import { links } from "../../../docs";
 import {
+  requestPropertyRemovalRuleName,
+  requiredRequestPropertiesRuleName,
+} from "./request-schema-composition";
+import {
   isBreakingChangeAllowed,
   isCompiledOperationSunsetAllowed,
   isResourceMetaProperty,
@@ -49,7 +53,7 @@ const responsePropertyCasing = new ResponseBodyRule({
 });
 
 const requestPropertyRemovalRule = {
-  name: "request property removal",
+  name: requestPropertyRemovalRuleName,
   docsLink: links.versioning.breakingChanges,
   matches: (specification, ruleContext) =>
     ruleContext.operation.change !== "added" &&
@@ -126,7 +130,7 @@ const disallowAdditionalPropertiesResponse = new ResponseBodyRule({
 });
 
 const requiredRequestProperties = new RequestRule({
-  name: "prevent adding a required request property",
+  name: requiredRequestPropertiesRuleName,
   docsLink: links.versioning.breakingChanges,
   matches: (_, ruleContext) =>
     ruleContext.operation.change !== "added" &&
